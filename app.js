@@ -75,10 +75,17 @@
     a.click();
   }
 
+  const store = {
+    get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+    set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode */ } },
+    sget(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
+    sset(key, value) { try { sessionStorage.setItem(key, value); } catch { /* private mode */ } },
+  };
+
   const App = {
     room: 'home',
-    sound: localStorage.getItem('toybox-sound') !== 'off',
-    theme: localStorage.getItem('toybox-theme') || 'cosmic',
+    sound: store.get('toybox-sound') !== 'off',
+    theme: store.get('toybox-theme') || 'cosmic',
     audio: null,
     master: null,
     noise: null,
@@ -169,7 +176,7 @@
 
   function setSound(on, announce = true) {
     App.sound = on;
-    localStorage.setItem('toybox-sound', on ? 'on' : 'off');
+    store.set('toybox-sound', on ? 'on' : 'off');
     if (on) ensureAudio();
     if (App.master && App.audio) {
       App.master.gain.setTargetAtTime(on ? 0.7 : 0, App.audio.currentTime, 0.04);
@@ -526,7 +533,7 @@
   function setTheme(name, announce = true) {
     App.theme = name;
     document.documentElement.dataset.theme = name;
-    localStorage.setItem('toybox-theme', name);
+    store.set('toybox-theme', name);
     $$('.swatch').forEach((s) => s.setAttribute('aria-pressed', String(s.dataset.theme === name)));
     if (announce) {
       toast(`${name[0].toUpperCase() + name.slice(1)} mode 🎨`);
@@ -1274,7 +1281,7 @@
       $('#prism-sym').addEventListener('input', (e) => {
         symmetry = +e.target.value;
         $('#prism-sym-out').textContent = symmetry;
-        clear();
+        clear(true);
       });
       $('#prism-brush').addEventListener('input', (e) => {
         brush = +e.target.value;
@@ -1366,10 +1373,10 @@
       ctx.globalCompositeOperation = 'source-over';
     }
 
-    function clear() {
+    function clear(silent) {
       paintBg();
       autoPrev = null;
-      toast('Canvas wiped clean 🧽', 1400);
+      if (!silent) toast('Canvas wiped clean 🧽', 1400);
     }
 
     function toggleAuto() {
@@ -1456,8 +1463,8 @@
       $('#spiro-size').addEventListener('input', (e) => {
         size = +e.target.value;
         $('#spiro-size-out').textContent = size;
-        newPattern();
       });
+      $('#spiro-size').addEventListener('change', () => newPattern());
       $('#spiro-new').addEventListener('click', () => newPattern(true));
       $('#spiro-save').addEventListener('click', () => {
         downloadCanvas(canvas, 'toybox-spiro.png');
@@ -1997,10 +2004,12 @@
       }
       burst(window.innerWidth / 2, window.innerHeight / 2, { count: 70, spread: 10, power: 1.1 });
       splash.classList.add('gone');
-      sessionStorage.setItem('toybox-entered', '1');
+      document.body.classList.remove('splash-open');
+      store.sset('toybox-entered', '1');
     };
-    if (sessionStorage.getItem('toybox-entered')) {
+    if (store.sget('toybox-entered')) {
       splash.classList.add('gone');
+      document.body.classList.remove('splash-open');
       App.entered = true;
     } else {
       $('#enter').addEventListener('click', enter);

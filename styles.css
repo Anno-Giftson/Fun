@@ -59,6 +59,8 @@ html[data-theme="candy"] {
 
 html { scroll-behavior: smooth; }
 
+body.splash-open { overflow: hidden; }
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -774,7 +776,8 @@ input[type="range"]::-moz-range-thumb {
     radial-gradient(800px 600px at 80% 90%, color-mix(in srgb, var(--accent-2) 18%, transparent), transparent 60%),
     var(--bg);
   transition: opacity .7s ease, visibility .7s;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 .splash.gone { opacity: 0; visibility: hidden; pointer-events: none; }
 .splash-glow {

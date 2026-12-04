@@ -6,13 +6,16 @@
 <title>TOYBOX — a tiny internet playground</title>
 <meta name="description" content="A tiny internet playground with absolutely no point. Gravity sandbox, synth garden, kaleidoscope, spirograph, word machine, and infinite bubble wrap.">
 <meta name="theme-color" content="#070712">
+<meta property="og:title" content="TOYBOX — a tiny internet playground">
+<meta property="og:description" content="Six experiments for your eyeballs and eardrums. Gravity sandbox, synth garden, kaleidoscope, spirograph, word machine, and infinite bubble wrap.">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧸</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="splash-open">
 
 <!-- ───────────────────────── splash ───────────────────────── -->
 <div id="splash" class="splash">
@@ -307,7 +310,7 @@
 <footer class="footer">
   <div class="footer-inner">
     <p><strong>TOYBOX</strong> — built for no reason at all. Vanilla JS, canvas, and Web Audio.</p>
-    <p class="footer-small">No accounts, no ads, no leaderboard. Type <kbd>party</kbd> if you need one. · <a href="https://github.com/Anno-Giftson/Fun" target="_blank" rel="noopener">source</a></p>
+    <p class="footer-small">No accounts, no ads, no leaderboard. Type <kbd>party</kbd> if you need one · press <kbd>?</kbd> for shortcuts · <a href="https://github.com/Anno-Giftson/Fun" target="_blank" rel="noopener">source</a></p>
   </div>
 </footer>
 
@@ -317,6 +320,7 @@
 <canvas id="fx-canvas" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<noscript><div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#070712;color:#f4f1ff;font:16px/1.6 system-ui;text-align:center;padding:24px">TOYBOX is powered by JavaScript.<br>Turn it on and come back to play.</div><style>#splash{display:none!important}body.splash-open{overflow:auto!important}</style></noscript>
 <script src="app.js"></script>
 </body>
 </html>
