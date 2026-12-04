@@ -474,6 +474,11 @@
         buddy.el.classList.add('visible');
         if (!buddy.raf) buddyLoop();
       }
+      clearTimeout(buddy.idleTimer);
+      buddy.idleTimer = setTimeout(() => {
+        buddy.active = false;
+        buddy.el.classList.remove('visible');
+      }, 1400);
     }, { passive: true });
 
     window.addEventListener('pointerdown', () => {
@@ -1752,13 +1757,13 @@
 
     function build() {
       if (!w || !h) return;
-      const target = 24;
-      const gap = 7;
+      const target = 36;
+      const gap = 8;
       const cols = Math.max(6, Math.floor((w - 18) / (target + gap)));
       const rows = Math.max(4, Math.floor((h - 18) / (target + gap)));
       const stepX = (w - 18) / cols;
       const stepY = (h - 18) / rows;
-      const rad = Math.max(7, Math.min(target / 2, stepX / 2 - 2.5, stepY / 2 - 2.5));
+      const rad = Math.max(10, Math.min(target / 2, stepX / 2 - 2.5, stepY / 2 - 2.5));
       bubbles = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -1841,15 +1846,24 @@
 
       for (const b of bubbles) {
         if (b.popped) {
-          ctx.strokeStyle = `hsla(${b.hue} 80% 80% / .1)`;
+          const age = performance.now() - b.popAt;
+          ctx.strokeStyle = `hsla(${b.hue} 80% 80% / .16)`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.arc(b.x, b.y, b.r * 0.94, 0, TAU);
           ctx.stroke();
-          ctx.fillStyle = 'rgba(0, 0, 0, .16)';
+          ctx.fillStyle = 'rgba(0, 0, 0, .2)';
           ctx.beginPath();
           ctx.arc(b.x + 1, b.y + 1, b.r * 0.55, 0, TAU);
           ctx.fill();
+          if (age < 280) {
+            const k = age / 280;
+            ctx.strokeStyle = `hsla(${b.hue} 95% 85% / ${0.55 * (1 - k)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r * (1 + k * 1.1), 0, TAU);
+            ctx.stroke();
+          }
           continue;
         }
         const isHover = b === hover;
