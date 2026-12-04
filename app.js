@@ -467,8 +467,8 @@
 
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
-      buddy.tx = e.clientX;
-      buddy.ty = e.clientY;
+      buddy.tx = e.clientX + 16;
+      buddy.ty = e.clientY + 18;
       if (!buddy.active) {
         buddy.active = true;
         buddy.el.classList.add('visible');
@@ -796,7 +796,7 @@
 
     function makeBall(x, y) {
       const r = rand(3.5, 9.5);
-      const speed = rand(0.4, 3.2);
+      const speed = rand(0.3, 2.3);
       const a = rand(0, TAU);
       return {
         x: x ?? rand(r, Math.max(r + 1, w - r)),
@@ -1557,7 +1557,372 @@
   })();
   App.toys.spiro = spiro;
 
-  // __TOYS_MORE__
+  /* ═══════════════════════════════════════════════════════════════════════
+     TOY 05 — WORD MACHINE
+     ═══════════════════════════════════════════════════════════════════════ */
+  const words = (() => {
+    const textEl = $('#words-text');
+    const kickerEl = $('#words-kicker');
+    const modesEl = $('#words-modes');
+    let mode = 'fortune';
+    let current = '';
+    let typeToken = 0;
+    let initialized = false;
+
+    const DATA = {
+      fortune: {
+        kicker: 'Fortune cookie',
+        a: ['A pleasant surprise', 'A small inconvenience', 'An unexpected compliment', 'A suspiciously good idea', 'A tiny adventure', 'A very good sandwich', 'An old friend', 'A strange coincidence', 'A door you forgot about', 'A friendly pigeon', 'A perfectly timed song', 'A nap with no alarm'],
+        b: ['is heading your way', 'will arrive before Tuesday', 'is closer than it looks', 'has been waiting for you', 'will find you at the worst possible time', 'is hiding in your pocket', 'will make you laugh in an elevator', 'is currently stuck in traffic', 'will arrive wearing a tiny hat', 'is pretending not to be about you'],
+        c: ['Say yes anyway.', 'Bring snacks.', 'Do not overthink it.', 'Wear something comfortable.', 'Trust the pigeon.', 'Tell someone about it.', 'Keep the receipt.', 'It will make sense later.', 'Hydrate first.', 'The timing is better than you think.'],
+        build: () => `${choice(DATA.fortune.a)} ${choice(DATA.fortune.b)}. ${choice(DATA.fortune.c)}`,
+      },
+      compliment: {
+        kicker: 'Compliment',
+        a: ['You have the energy of', 'You are the human equivalent of', 'Your vibe is', 'You radiate', 'You are basically', 'Your brain is', 'You bring', 'You are a rare combination of'],
+        b: ['a golden retriever in a sunbeam', 'a perfectly toasted marshmallow', 'a playlist that never misses', 'a warm towel fresh from the dryer', 'a very confident houseplant', 'an unexpected snow day', 'the last slice of pizza', 'a window seat on a long flight', 'a tiny parade', 'a good hair day that lasts all week', 'a group chat that actually replies'],
+        c: ['Never change.', 'The world is better for it.', 'Keep doing whatever this is.', 'Please continue.', 'This is your superpower.', 'We are all better off.', 'Genuinely.'],
+        build: () => `${choice(DATA.compliment.a)} ${choice(DATA.compliment.b)}. ${choice(DATA.compliment.c)}`,
+      },
+      haiku: {
+        kicker: 'Haiku (allegedly)',
+        five: ['Warm coffee at noon', 'The moon is a coin', 'My socks are damp now', 'A pigeon judges', 'Soft thunder upstairs', 'The plant is plotting', 'Blue light on the wall', 'One very small frog', 'The printer dreams big', 'Rain on the window', 'A spoon in the sink', 'The void says hello', 'My chair is too loud', 'A cloud owes me five'],
+        seven: ['The fridge hums a quiet song', 'I forgot why I came here', 'A cloud shaped like a question', 'The cat is not impressed by you', 'Somewhere a kettle is screaming', 'My houseplants are disappointed', 'The moon forgot to clock in', 'A sock has gone missing again', 'The vending machine says no', 'All my tabs are still open', 'The toast is slightly too dark', 'A goose has entered the chat'],
+        build: () => `${choice(DATA.haiku.five)}\n${choice(DATA.haiku.seven)}\n${choice(DATA.haiku.five)}`,
+      },
+      band: {
+        kicker: 'Band name',
+        a: ['Velvet', 'Electric', 'Sad', 'Cosmic', 'Tiny', 'Feral', 'Lunar', 'Soggy', 'Deluxe', 'Mild', 'Neon', 'Gentle', 'Unlicensed', 'Midnight', 'Extremely Online'],
+        b: ['Raccoons', 'Laundromats', 'Cacti', 'Wizards', 'Pigeons', 'Saxophones', 'Comets', 'Houseplants', 'Spoons', 'Pirates', 'Moths', 'Tuesdays', 'Hedgehogs', 'Elevators', 'Socks'],
+        build: () => `${Math.random() < 0.35 ? 'The ' : ''}${choice(DATA.band.a)} ${choice(DATA.band.b)}`,
+      },
+      excuse: {
+        kicker: 'Excuse generator',
+        a: ['come to the party', 'answer that email', 'go to the gym', 'attend the meeting', 'do the dishes', 'leave the house', 'reply to your text', 'finish the thing', 'be a person today', 'look at another screen'],
+        b: ['my cat is using my laptop', 'the moon is in a weird place', 'I am emotionally unavailable to spreadsheets', 'a pigeon looked at me funny', 'my socks are synchronized', 'I have to water the plant (it is judging me)', 'my phone is in the fridge', 'I am waiting for a very specific vibe', 'the stars said “not today”', 'I am already in my pajamas and legally cannot leave', 'a small ghost is sitting on my shoes'],
+        build: () => `I can’t ${choice(DATA.excuse.a)} because ${choice(DATA.excuse.b)}.`,
+      },
+      job: {
+        kicker: 'Dream job',
+        a: ['Chief Vibe Officer', 'Senior Pigeon Liaison', 'Director of Snacks', 'Professional Cloud Watcher', 'Head of Accidental Naps', 'Chief Nap Officer', 'Senior Sock Matcher', 'Lead Plant Whisperer', 'Manager of Tiny Joys', 'VP of Looking Out the Window', 'Head of Extremely Slow Walks'],
+        b: ['at a company that only makes toast', 'for the Moon', 'at a startup that just discovered Tuesdays', 'in a lighthouse with excellent wifi', 'at the Department of Very Good Dogs', 'for a museum of forgotten spoons', 'at a firm that specializes in dramatic exits', 'in a treehouse with a business plan', 'at the Bureau of Slightly Better Mornings', 'for a very small but ambitious puddle'],
+        build: () => `${choice(DATA.job.a)} ${choice(DATA.job.b)}.`,
+      },
+    };
+
+    function init() {
+      if (initialized) return;
+      initialized = true;
+      $$('.mode-pill', modesEl).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode;
+          $$('.mode-pill', modesEl).forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+          kickerEl.textContent = DATA[mode].kicker;
+          generate();
+        });
+      });
+      $('#words-generate').addEventListener('click', generate);
+      $('#words-copy').addEventListener('click', copy);
+    }
+
+    function typewrite(text) {
+      const token = ++typeToken;
+      textEl.classList.add('typing');
+      textEl.textContent = '';
+      let i = 0;
+      const step = () => {
+        if (token !== typeToken) return;
+        i++;
+        textEl.textContent = text.slice(0, i);
+        if (i < text.length) setTimeout(step, 15 + Math.random() * 24);
+        else textEl.classList.remove('typing');
+      };
+      step();
+    }
+
+    function generate() {
+      init();
+      current = DATA[mode].build();
+      typewrite(current);
+      if (App.sound) {
+        const base = (App.audio?.currentTime || 0);
+        [0, 2, 4].forEach((n, i) => tone({
+          freq: [523, 659, 784][i],
+          type: 'triangle',
+          dur: 0.16,
+          vol: 0.07,
+          when: base + i * 0.055,
+        }));
+      }
+      const btn = $('#words-generate');
+      const r = btn.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, { count: 22, spread: 6, power: 0.8 });
+    }
+
+    async function copy() {
+      const value = current || textEl.textContent;
+      try {
+        await navigator.clipboard.writeText(value);
+        toast('Copied to clipboard 📋');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        toast('Copied to clipboard 📋');
+      }
+    }
+
+    return {
+      enter() {
+        init();
+        if (!current) generate();
+      },
+      exit() {},
+    };
+  })();
+  App.toys.words = words;
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     TOY 06 — BUBBLES
+     ═══════════════════════════════════════════════════════════════════════ */
+  const pop = (() => {
+    const canvas = $('#pop-canvas');
+    let ctx = null;
+    let w = 0, h = 0;
+    let bubbles = [];
+    let particles = [];
+    let hover = null;
+    let popping = false;
+    let count = 0;
+    let total = 0;
+    let raf = 0;
+    let running = false;
+    let last = 0;
+    let initialized = false;
+    let lastPopAt = 0;
+    let time = 0;
+
+    function init() {
+      if (initialized) return;
+      initialized = true;
+      ctx = canvas.getContext('2d');
+      resize();
+      onResize(canvas.parentElement, () => { resize(); build(); });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        popping = true;
+        canvas.setPointerCapture?.(e.pointerId);
+        const p = pos(e);
+        popAt(p.x, p.y);
+        e.preventDefault();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const p = pos(e);
+        hover = findBubble(p.x, p.y);
+        if (popping) popAt(p.x, p.y);
+      });
+      const end = () => { popping = false; };
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+      canvas.addEventListener('pointerleave', () => { popping = false; hover = null; });
+
+      $('#pop-refill').addEventListener('click', () => {
+        build();
+        toast('Fresh sheet, zero guilt 🫧');
+        noiseBurst({ dur: 0.18, vol: 0.06, freq: 900, type: 'bandpass', q: 0.7 });
+      });
+    }
+
+    function pos(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) return;
+      const fit = fitCanvas(canvas);
+      ctx = fit.ctx;
+      w = fit.w;
+      h = fit.h;
+    }
+
+    function build() {
+      if (!w || !h) return;
+      const target = 24;
+      const gap = 7;
+      const cols = Math.max(6, Math.floor((w - 18) / (target + gap)));
+      const rows = Math.max(4, Math.floor((h - 18) / (target + gap)));
+      const stepX = (w - 18) / cols;
+      const stepY = (h - 18) / rows;
+      const rad = Math.max(7, Math.min(target / 2, stepX / 2 - 2.5, stepY / 2 - 2.5));
+      bubbles = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          bubbles.push({
+            x: 9 + stepX * (c + 0.5),
+            y: 9 + stepY * (r + 0.5),
+            r: rad,
+            popped: false,
+            popAt: 0,
+            hue: 188 + rand(-26, 26),
+            wob: rand(0, TAU),
+          });
+        }
+      }
+      particles = [];
+      hover = null;
+      count = 0;
+      total = bubbles.length;
+      updateUI();
+      paint();
+    }
+
+    function findBubble(x, y) {
+      for (const b of bubbles) {
+        if (b.popped) continue;
+        const dx = x - b.x, dy = y - b.y;
+        if (dx * dx + dy * dy <= (b.r + 2) * (b.r + 2)) return b;
+      }
+      return null;
+    }
+
+    function popAt(x, y) {
+      const b = findBubble(x, y);
+      if (!b) return;
+      b.popped = true;
+      b.popAt = performance.now();
+      count++;
+      for (let i = 0; i < 7; i++) {
+        const a = rand(0, TAU);
+        const s = rand(0.6, 3.4);
+        particles.push({
+          x: b.x, y: b.y,
+          vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.6,
+          life: 0, max: rand(16, 32), r: rand(1, 2.6),
+          hue: b.hue + rand(-20, 20),
+        });
+      }
+      updateUI();
+      const now = performance.now();
+      if (now - lastPopAt > 24) {
+        lastPopAt = now;
+        tone({ freq: 300 + rand(0, 500), type: 'sine', dur: 0.06, vol: 0.16, slideTo: 90 });
+        noiseBurst({ dur: 0.018, vol: 0.05, freq: 2600 });
+      }
+      if (count === total) {
+        confettiStorm();
+        toast('You popped the entire sheet. Legend. 🫧', 4200);
+        if (App.sound) {
+          const base = (App.audio?.currentTime || 0);
+          [523, 659, 784, 1046].forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.3, vol: 0.1, when: base + i * 0.09 }));
+        }
+      }
+    }
+
+    function updateUI() {
+      $('#pop-count').textContent = count;
+      $('#pop-total').textContent = total;
+      $('#pop-bar').style.width = total ? `${(count / total) * 100}%` : '0%';
+    }
+
+    function paint() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#07071a';
+      ctx.fillRect(0, 0, w, h);
+      const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * 0.62);
+      bgGrad.addColorStop(0, 'rgba(38, 62, 96, 0.34)');
+      bgGrad.addColorStop(1, 'rgba(7, 7, 26, 0)');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      for (const b of bubbles) {
+        if (b.popped) {
+          ctx.strokeStyle = `hsla(${b.hue} 80% 80% / .1)`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r * 0.94, 0, TAU);
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(0, 0, 0, .16)';
+          ctx.beginPath();
+          ctx.arc(b.x + 1, b.y + 1, b.r * 0.55, 0, TAU);
+          ctx.fill();
+          continue;
+        }
+        const isHover = b === hover;
+        const wobble = 1 + Math.sin(time * 0.0016 + b.wob) * 0.012 + (isHover ? 0.06 : 0);
+        const rr = b.r * wobble;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, rr, 0, TAU);
+        ctx.fillStyle = `hsla(${b.hue} 70% 78% / ${isHover ? 0.16 : 0.09})`;
+        ctx.fill();
+        ctx.strokeStyle = `hsla(${b.hue} 90% 85% / ${isHover ? 0.7 : 0.4})`;
+        ctx.lineWidth = isHover ? 1.6 : 1.1;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(b.x - rr * 0.28, b.y - rr * 0.32, rr * 0.22, 0, TAU);
+        ctx.fillStyle = 'rgba(255, 255, 255, .45)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(b.x + rr * 0.3, b.y + rr * 0.34, rr * 0.1, 0, TAU);
+        ctx.fillStyle = 'rgba(255, 255, 255, .18)';
+        ctx.fill();
+      }
+
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of particles) {
+        const a = 1 - p.life / p.max;
+        ctx.fillStyle = `hsla(${p.hue} 90% 72% / ${a})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, TAU);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function loop(ts) {
+      if (!running) return;
+      const dt = last ? Math.min(40, ts - last) : 16;
+      last = ts;
+      time = ts;
+      const f = clamp(dt / 16.667, 0.2, 2);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life++;
+        p.x += p.vx * f;
+        p.y += p.vy * f;
+        p.vy += 0.08 * f;
+        p.vx *= 0.97;
+        p.vy *= 0.97;
+        if (p.life >= p.max) particles.splice(i, 1);
+      }
+      paint();
+      raf = requestAnimationFrame(loop);
+    }
+
+    return {
+      enter() {
+        init();
+        if (!bubbles.length) build();
+        if (!running) {
+          running = true;
+          last = 0;
+          raf = requestAnimationFrame(loop);
+        }
+      },
+      exit() {
+        running = false;
+        popping = false;
+        cancelAnimationFrame(raf);
+        raf = 0;
+      },
+    };
+  })();
+  App.toys.pop = pop;
+
 
   /* ───────────────────────────── boot: core ───────────────────────────── */
   function initCore() {
