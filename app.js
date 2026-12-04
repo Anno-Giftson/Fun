@@ -638,7 +638,7 @@
   function initKeyboard() {
     let buffer = '';
     let bufferTimer = 0;
-    let lastParty = 0;
+    let lastParty = -Infinity;
 
     const remember = (key) => {
       buffer = (buffer + key).slice(-12);
@@ -647,6 +647,7 @@
     };
 
     window.addEventListener('keydown', (e) => {
+      window.__kb = (window.__kb || 0) + 1;
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -665,6 +666,7 @@
 
       if (!/^[a-zA-Z]$/.test(e.key)) return;
       remember(e.key.toLowerCase());
+      window.__buf = buffer;
 
       if (buffer.includes('party')) {
         buffer = '';
