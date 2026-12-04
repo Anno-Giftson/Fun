@@ -9,21 +9,11 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
   const rand = (a = 0, b = 1) => a + Math.random() * (b - a);
   const randInt = (a, b) => Math.floor(rand(a, b + 1));
   const choice = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const TAU = Math.PI * 2;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
 
   function cssVar(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -585,7 +575,6 @@
     };
     setInterval(nextFact, 7000);
     $('.chip-fact').addEventListener('click', nextFact);
-    $('.chip-fact').style.cursor = 'pointer';
 
     $$('[data-surprise]').forEach((btn) => btn.addEventListener('click', () => {
       const rooms = ['orbit', 'bloom', 'prism', 'spiro', 'words', 'pop'].filter((r) => r !== App.room);
@@ -624,8 +613,12 @@
       else p.removeAttribute('aria-current');
     });
     const url = '#' + room;
-    if (opts.push) history.pushState({ room }, '', url);
-    else history.replaceState({ room }, '', url);
+    try {
+      if (opts.push) history.pushState({ room }, '', url);
+      else history.replaceState({ room }, '', url);
+    } catch {
+      /* history is restricted on file:// — navigation still works */
+    }
     document.title = room === 'home'
       ? 'TOYBOX — a tiny internet playground'
       : `${room[0].toUpperCase() + room.slice(1)} · TOYBOX`;
@@ -1114,7 +1107,7 @@
       state[0][12] = 1;
       refresh();
       if (App.sound) {
-        [0, 4, 7, 12].forEach((f, i) => tone({ freq: midiToFreq(57 + SCALE[i * 2]), type: 'triangle', dur: 0.14, vol: 0.08, when: (App.audio?.currentTime || 0) + i * 0.06 }));
+        [0, 4, 7, 12].forEach((_, i) => tone({ freq: midiToFreq(57 + SCALE[i * 2]), type: 'triangle', dur: 0.14, vol: 0.08, when: (App.audio?.currentTime || 0) + i * 0.06 }));
       }
     }
 
