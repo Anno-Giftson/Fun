@@ -1538,9 +1538,9 @@
       const k = (size * Math.min(w, h)) / 620 / maxR;
 
       if (phase === 'draw') {
-        const steps = 3;
+        const steps = 6;
         for (let i = 0; i < steps; i++) {
-          t += 0.09 * speed * (dt / 16.667);
+          t += 0.045 * speed * (dt / 16.667);
           const a = R * k, b = r * k, dd = d * k;
           const x = cx + (a - b) * Math.cos(t) + dd * Math.cos(((a - b) / b) * t);
           const y = cy + (a - b) * Math.sin(t) - dd * Math.sin(((a - b) / b) * t);
@@ -1550,12 +1550,12 @@
         }
         if (prev) {
           ctx.globalCompositeOperation = 'lighter';
-          const g = ctx.createRadialGradient(prev.x, prev.y, 0, prev.x, prev.y, 14);
+          const g = ctx.createRadialGradient(prev.x, prev.y, 0, prev.x, prev.y, 11);
           g.addColorStop(0, `hsla(${hue} 100% 85% / .9)`);
           g.addColorStop(1, `hsla(${hue} 100% 60% / 0)`);
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(prev.x, prev.y, 14, 0, TAU);
+          ctx.arc(prev.x, prev.y, 11, 0, TAU);
           ctx.fill();
           ctx.globalCompositeOperation = 'source-over';
         }
