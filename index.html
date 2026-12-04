@@ -23,7 +23,7 @@
   <div class="splash-glow"></div>
   <div class="splash-inner">
     <div class="splash-logo" aria-hidden="true">🧸</div>
-    <h1 class="splash-title">TOYBOX</h1>
+    <h1 class="splash-title" id="splash-title">TOYBOX</h1>
     <p class="splash-sub">A tiny internet playground with absolutely no point.<br>Six experiments for your eyeballs and eardrums.</p>
     <button id="enter" class="btn primary big splash-btn">Let’s play <span aria-hidden="true">→</span></button>
     <p class="splash-note">best with sound on · nothing here is a game, promise</p>
@@ -41,17 +41,17 @@
 <header class="topbar">
   <a class="brand" href="#home" data-go="home" aria-label="TOYBOX home">
     <span class="brand-mark" aria-hidden="true">✳</span>
-    <span class="brand-name">TOYBOX</span>
+    <span class="brand-name" id="brand-name">TOYBOX</span>
   </a>
 
   <nav class="nav" aria-label="Toys">
     <button class="nav-pill" data-go="home" aria-current="page">Home</button>
-    <button class="nav-pill" data-go="orbit">🪐 <span>Orbit</span></button>
-    <button class="nav-pill" data-go="bloom">🎛️ <span>Bloom</span></button>
-    <button class="nav-pill" data-go="prism">🔮 <span>Prism</span></button>
-    <button class="nav-pill" data-go="spiro">🌀 <span>Spiro</span></button>
-    <button class="nav-pill" data-go="words">📝 <span>Words</span></button>
-    <button class="nav-pill" data-go="pop">🫧 <span>Bubbles</span></button>
+    <button class="nav-pill" data-go="orbit" data-toy="orbit"><span class="nav-emoji" aria-hidden="true">🪐</span><span class="nav-label">Orbit</span></button>
+    <button class="nav-pill" data-go="bloom" data-toy="bloom"><span class="nav-emoji" aria-hidden="true">🎛️</span><span class="nav-label">Bloom</span></button>
+    <button class="nav-pill" data-go="prism" data-toy="prism"><span class="nav-emoji" aria-hidden="true">🔮</span><span class="nav-label">Prism</span></button>
+    <button class="nav-pill" data-go="spiro" data-toy="spiro"><span class="nav-emoji" aria-hidden="true">🌀</span><span class="nav-label">Spiro</span></button>
+    <button class="nav-pill" data-go="words" data-toy="words"><span class="nav-emoji" aria-hidden="true">📝</span><span class="nav-label">Words</span></button>
+    <button class="nav-pill" data-go="pop" data-toy="pop"><span class="nav-emoji" aria-hidden="true">🫧</span><span class="nav-label">Bubbles</span></button>
   </nav>
 
   <div class="topbar-tools">
@@ -63,8 +63,15 @@
     </div>
     <button id="sound-toggle" class="icon-btn" aria-pressed="true" aria-label="Toggle sound" title="Toggle sound">🔊</button>
     <button id="surprise" class="icon-btn" aria-label="Surprise me" title="Surprise me">🎲</button>
+    <button id="console-btn" class="icon-btn console-btn" data-go="admin" aria-label="Open admin console" title="Admin console">&gt;_</button>
   </div>
 </header>
+
+<div id="announcement" class="announcement" hidden>
+  <span class="announce-tag">SYS</span>
+  <span class="announce-text" id="announcement-text"></span>
+  <button id="announcement-close" class="announce-close" aria-label="Dismiss announcement">×</button>
+</div>
 
 <main id="main">
 
@@ -79,12 +86,12 @@
         <span class="st st-5">✨</span>
         <span class="st st-6">🌀</span>
       </div>
-      <p class="eyebrow center">A tiny internet playground</p>
-      <h1 class="hero-title">WELCOME TO<br><span class="grad">THE TOYBOX</span></h1>
-      <p class="hero-sub">Six little experiments for your eyeballs and eardrums.<br>No scores, no quests, no productivity. Just poke around.</p>
+      <p class="eyebrow center" id="hero-eyebrow">A tiny internet playground</p>
+      <h1 class="hero-title"><span id="hero-top">WELCOME TO</span><br><span class="grad" id="hero-accent">THE TOYBOX</span></h1>
+      <p class="hero-sub" id="hero-sub">Six little experiments for your eyeballs and eardrums.<br>No scores, no quests, no productivity. Just poke around.</p>
       <div class="hero-actions">
         <button class="btn primary big" data-surprise>🎲 Surprise me</button>
-        <button class="btn ghost big" data-go="orbit">Start poking <span aria-hidden="true">→</span></button>
+        <button class="btn ghost big" id="start-poking" data-go="orbit">Start poking <span aria-hidden="true">→</span></button>
       </div>
       <div class="hero-meta">
         <span class="chip"><span class="chip-dot"></span><span id="clock">--:--</span></span>
@@ -93,37 +100,37 @@
     </div>
 
     <div class="toy-grid">
-      <button class="toy-card" data-go="orbit" style="--c:#8b5cff">
+      <button class="toy-card" data-go="orbit" data-toy="orbit" style="--c:#8b5cff">
         <span class="toy-emoji">🪐</span>
         <span class="toy-name">Orbit</span>
         <span class="toy-desc">Gravity is a toy now. Hold to drop a black hole, double-click to cause a scene.</span>
         <span class="toy-go">Open <span aria-hidden="true">→</span></span>
       </button>
-      <button class="toy-card" data-go="bloom" style="--c:#b8ff5c">
+      <button class="toy-card" data-go="bloom" data-toy="bloom" style="--c:#b8ff5c">
         <span class="toy-emoji">🎛️</span>
         <span class="toy-name">Bloom</span>
         <span class="toy-desc">A tiny synth garden. Plant some notes, press play, watch them bloom.</span>
         <span class="toy-go">Open <span aria-hidden="true">→</span></span>
       </button>
-      <button class="toy-card" data-go="prism" style="--c:#22d3ee">
+      <button class="toy-card" data-go="prism" data-toy="prism" style="--c:#22d3ee">
         <span class="toy-emoji">🔮</span>
         <span class="toy-name">Prism</span>
         <span class="toy-desc">Paint one stroke and let the mirrors do the rest. Neon kaleidoscope.</span>
         <span class="toy-go">Open <span aria-hidden="true">→</span></span>
       </button>
-      <button class="toy-card" data-go="spiro" style="--c:#ffd166">
+      <button class="toy-card" data-go="spiro" data-toy="spiro" style="--c:#ffd166">
         <span class="toy-emoji">🌀</span>
         <span class="toy-name">Spiro</span>
         <span class="toy-desc">Hypnotic curves drawn by a very small, very dedicated robot.</span>
         <span class="toy-go">Open <span aria-hidden="true">→</span></span>
       </button>
-      <button class="toy-card" data-go="words" style="--c:#ff5d8f">
+      <button class="toy-card" data-go="words" data-toy="words" style="--c:#ff5d8f">
         <span class="toy-emoji">📝</span>
         <span class="toy-name">Word Machine</span>
-        <span class="toy-desc">Fortunes, compliments, band names. Nonsense, generated on demand.</span>
+        <span class="toy-desc">Silly laws, compliments, band names. Nonsense, generated on demand.</span>
         <span class="toy-go">Open <span aria-hidden="true">→</span></span>
       </button>
-      <button class="toy-card" data-go="pop" style="--c:#a3e635">
+      <button class="toy-card" data-go="pop" data-toy="pop" style="--c:#a3e635">
         <span class="toy-emoji">🫧</span>
         <span class="toy-name">Bubble Wrap</span>
         <span class="toy-desc">The classic. But infinite. And it makes extremely satisfying sounds.</span>
@@ -261,7 +268,7 @@
     <div class="stage">
       <div class="words-body">
         <div class="mode-pills" id="words-modes" role="tablist" aria-label="Word machine mode">
-          <button class="mode-pill" data-mode="fortune" role="tab" aria-selected="true">🥠 Fortune</button>
+          <button class="mode-pill" data-mode="law" role="tab" aria-selected="true">⚖️ Absurd law</button>
           <button class="mode-pill" data-mode="compliment" role="tab" aria-selected="false">💖 Compliment</button>
           <button class="mode-pill" data-mode="haiku" role="tab" aria-selected="false">🌸 Haiku</button>
           <button class="mode-pill" data-mode="band" role="tab" aria-selected="false">🎸 Band name</button>
@@ -269,7 +276,7 @@
           <button class="mode-pill" data-mode="job" role="tab" aria-selected="false">💼 Dream job</button>
         </div>
         <div class="word-card">
-          <p class="word-kicker" id="words-kicker">Fortune cookie</p>
+          <p class="word-kicker" id="words-kicker">Absurd law</p>
           <p class="word-text" id="words-text">Press generate. I dare you.</p>
         </div>
         <div class="words-actions">
@@ -306,12 +313,186 @@
     </div>
   </section>
 
+  <!-- ═════════════════════════ ADMIN CONSOLE ═════════════════════════ -->
+  <section class="room admin-room" id="admin" data-room="admin" hidden>
+    <div class="console">
+      <div class="console-bar">
+        <div class="console-brand">
+          <span class="led" id="admin-link-led"></span>
+          TOYBOX://CONTROL_DECK <span class="console-ver">v2.0.0</span>
+        </div>
+        <div class="console-meta">
+          <span id="admin-link-status">LINK OFFLINE</span>
+          <button id="admin-signout" class="btn ghost" type="button" hidden>Sign out</button>
+        </div>
+      </div>
+
+      <div id="admin-gate" class="admin-gate">
+        <div class="gate-card">
+          <div class="gate-head">
+            <span class="gate-prompt">root@toybox:~$</span>
+            <span class="gate-status" id="gate-status">AUTH REQUIRED</span>
+          </div>
+          <h2>CONTROL DECK</h2>
+          <p class="gate-sub">Restricted system. Authenticate to edit content, toys, themes, and telemetry. Row Level Security enforces who can write.</p>
+          <div id="admin-setup" class="admin-setup" hidden>
+            <strong>BACKEND NOT CONFIGURED</strong>
+            <p>Add the project's public anon key to <code>supabase-config.js</code>, then reload. The schema lives in <code>supabase/schema.sql</code>.</p>
+          </div>
+          <form id="admin-login-form" class="admin-form" autocomplete="on">
+            <label>SYS.EMAIL <input id="admin-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+            <label>SYS.PASSWORD <input id="admin-password" type="password" autocomplete="current-password" placeholder="••••••••"></label>
+            <div class="admin-form-actions">
+              <button type="submit" class="btn primary" id="admin-login-btn">SIGN IN</button>
+              <button type="button" class="btn" id="admin-magic">EMAIL LOGIN LINK</button>
+            </div>
+          </form>
+          <p id="admin-msg" class="admin-msg" role="status"></p>
+          <div class="gate-foot">
+            <span>Supabase Auth · JWT · RLS</span>
+            <span id="admin-backend">backend: not configured</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="admin-panel" class="admin-panel" hidden>
+        <div class="deck-top">
+          <div class="deck-id">
+            <span class="led live"></span>
+            <b id="admin-email-badge">—</b>
+            <span class="badge" id="admin-role-badge">ADMIN</span>
+          </div>
+          <div class="deck-actions">
+            <span class="dirty" id="admin-dirty" hidden>● UNSAVED</span>
+            <span class="deck-saved" id="admin-deploy-status">READY</span>
+            <button id="admin-deploy" class="btn primary" type="button">DEPLOY CONFIG</button>
+          </div>
+        </div>
+
+        <div class="deck-tabs" role="tablist" aria-label="Control deck sections">
+          <button class="deck-tab" data-tab="overview" role="tab" aria-selected="true">OVERVIEW</button>
+          <button class="deck-tab" data-tab="content" role="tab" aria-selected="false">CONTENT</button>
+          <button class="deck-tab" data-tab="toys" role="tab" aria-selected="false">TOYS</button>
+          <button class="deck-tab" data-tab="theme" role="tab" aria-selected="false">THEMES</button>
+          <button class="deck-tab" data-tab="facts" role="tab" aria-selected="false">FACTS</button>
+          <button class="deck-tab" data-tab="json" role="tab" aria-selected="false">JSON</button>
+          <button class="deck-tab" data-tab="account" role="tab" aria-selected="false">ACCOUNT</button>
+        </div>
+
+        <div class="deck-panels">
+          <section class="deck-panel" data-panel="overview">
+            <div class="stat-grid">
+              <div class="stat-card"><span>EVENTS</span><b id="stat-events">—</b><small>ALL TIME</small></div>
+              <div class="stat-card"><span>VISITS</span><b id="stat-visits">—</b><small>PAGE VIEWS</small></div>
+              <div class="stat-card"><span>TOY OPENS</span><b id="stat-opens">—</b><small>ALL TOYS</small></div>
+              <div class="stat-card"><span>ADMINS</span><b id="stat-admins">—</b><small>admins table</small></div>
+            </div>
+            <div class="panel-head">
+              <h3>LIVE EVENT STREAM</h3>
+              <button class="btn ghost" id="admin-refresh" type="button">REFRESH</button>
+            </div>
+            <div class="event-log" id="admin-events"><p class="log-empty">— no events —</p></div>
+          </section>
+
+          <section class="deck-panel" data-panel="content" hidden>
+            <div class="field-grid">
+              <label class="field">SITE.NAME <input id="adm-site-name" type="text"></label>
+              <label class="field">DEFAULT.THEME <select id="adm-default-theme">
+                <option value="cosmic">cosmic</option><option value="sunset">sunset</option><option value="mint">mint</option><option value="candy">candy</option>
+              </select></label>
+              <label class="field">DEFAULT.SOUND <select id="adm-default-sound"><option value="on">ON</option><option value="off">OFF</option></select></label>
+              <label class="field">FEATURE.HUD <select id="adm-feature-hud"><option value="1">ENABLED</option><option value="0">DISABLED</option></select></label>
+              <label class="field">FEATURE.MAINTENANCE <select id="adm-feature-maint"><option value="1">ENABLED</option><option value="0">DISABLED</option></select></label>
+              <label class="field">FEATURE.PARTY_ON_LOAD <select id="adm-feature-party"><option value="1">ENABLED</option><option value="0">DISABLED</option></select></label>
+            </div>
+            <div class="panel-head"><h3>HERO + NOTICE</h3></div>
+            <div class="field-grid">
+              <label class="field">HERO.EYEBROW <input id="adm-hero-eyebrow" type="text"></label>
+              <label class="field">HERO.TOP <input id="adm-hero-top" type="text"></label>
+              <label class="field">HERO.ACCENT <input id="adm-hero-accent" type="text"></label>
+              <label class="field field-wide">HERO.SUBTITLE <textarea id="adm-hero-sub" rows="3"></textarea></label>
+              <label class="field field-wide">FOOTER.NOTE <textarea id="adm-footer" rows="2"></textarea></label>
+              <label class="field field-wide">ANNOUNCEMENT.TEXT <textarea id="adm-ann-text" rows="2"></textarea></label>
+              <label class="field">ANNOUNCEMENT.ENABLED <select id="adm-ann-enabled"><option value="1">ON</option><option value="0">OFF</option></select></label>
+              <label class="field field-wide">MAINTENANCE.MESSAGE <textarea id="adm-maint-text" rows="2"></textarea></label>
+            </div>
+          </section>
+
+          <section class="deck-panel" data-panel="toys" hidden>
+            <p class="panel-note">Toggle, rename, recolor, and reorder the public toy grid. Changes deploy on save.</p>
+            <div id="admin-toys" class="admin-toys"></div>
+          </section>
+
+          <section class="deck-panel" data-panel="theme" hidden>
+            <div class="field-grid">
+              <label class="field">THEME.EDIT <select id="adm-theme-select">
+                <option value="cosmic">cosmic</option><option value="sunset">sunset</option><option value="mint">mint</option><option value="candy">candy</option>
+              </select></label>
+            </div>
+            <div class="color-grid" id="admin-colors">
+              <label class="field color-field">ACCENT <input id="adm-color-a1" type="color"></label>
+              <label class="field color-field">ACCENT.2 <input id="adm-color-a2" type="color"></label>
+              <label class="field color-field">ACCENT.3 <input id="adm-color-a3" type="color"></label>
+              <label class="field color-field">ACCENT.4 <input id="adm-color-a4" type="color"></label>
+              <label class="field color-field">BG <input id="adm-color-bg" type="color"></label>
+              <label class="field color-field">BG.2 <input id="adm-color-bg2" type="color"></label>
+            </div>
+            <div class="theme-preview" id="admin-theme-preview">PREVIEW // Aa 0123 <span></span></div>
+            <button class="btn ghost" id="admin-theme-reset" type="button">RESET THIS THEME</button>
+          </section>
+
+          <section class="deck-panel" data-panel="facts" hidden>
+            <p class="panel-note">One fact per line. These rotate on the home page.</p>
+            <textarea id="adm-facts" class="code-area" rows="14" spellcheck="false"></textarea>
+          </section>
+
+          <section class="deck-panel" data-panel="json" hidden>
+            <p class="panel-note">The whole config, raw. Edit carefully; RLS still applies.</p>
+            <textarea id="adm-json" class="code-area" rows="20" spellcheck="false"></textarea>
+            <div class="panel-actions">
+              <button class="btn" id="admin-json-load" type="button">LOAD INTO FORM</button>
+              <button class="btn ghost" id="admin-json-download" type="button">DOWNLOAD JSON</button>
+              <span id="admin-json-msg" class="admin-msg"></span>
+            </div>
+          </section>
+
+          <section class="deck-panel" data-panel="account" hidden>
+            <div class="field-grid">
+              <div class="field">SESSION.EMAIL <b id="adm-account-email">—</b></div>
+              <div class="field">SESSION.UID <b id="adm-account-uid">—</b></div>
+              <div class="field">SESSION.EXPIRES <b id="adm-account-exp">—</b></div>
+              <div class="field">LAST.SIGNIN <b id="adm-account-last">—</b></div>
+            </div>
+            <div class="panel-head"><h3>ROTATE PASSWORD</h3></div>
+            <form id="admin-password-form" class="admin-form">
+              <label>NEW.PASSWORD <input id="adm-new-password" type="password" minlength="8" placeholder="min 8 chars"></label>
+              <button class="btn" type="submit">UPDATE PASSWORD</button>
+            </form>
+            <p id="admin-account-msg" class="admin-msg"></p>
+            <div class="panel-head"><h3>DANGER ZONE</h3></div>
+            <div class="panel-actions">
+              <button class="btn ghost" id="admin-reset" type="button">RESET CONFIG TO FACTORY</button>
+              <button class="btn ghost" id="admin-clear-events" type="button">CLEAR EVENT LOG</button>
+            </div>
+            <p class="panel-note">Reset pushes the built-in defaults to all visitors. Clear deletes telemetry rows.</p>
+          </section>
+        </div>
+
+        <div class="deck-foot">
+          <span id="admin-last-deploy">LAST DEPLOY —</span>
+          <span id="admin-source">SOURCE LOCAL</span>
+          <span>BUILD 2026.12.04</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="footer">
   <div class="footer-inner">
     <p><strong>TOYBOX</strong> — built for no reason at all. Vanilla JS, canvas, and Web Audio.</p>
-    <p class="footer-small">No accounts, no ads, no leaderboard. Type <kbd>party</kbd> if you need one · press <kbd>?</kbd> for shortcuts · <a href="https://github.com/Anno-Giftson/Fun" target="_blank" rel="noopener">source</a></p>
+    <p class="footer-small"><span id="footer-note">No ads, no leaderboard.</span> Type <kbd>party</kbd> if you need one · press <kbd>?</kbd> for shortcuts · <button class="link-btn" type="button" data-go="admin">console</button> · <a href="https://github.com/Anno-Giftson/Fun" target="_blank" rel="noopener">source</a></p>
   </div>
 </footer>
 
@@ -319,9 +500,42 @@
   <span class="buddy-eye"></span><span class="buddy-eye"></span>
 </div>
 <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<aside id="hud" class="hud" aria-label="System telemetry">
+  <div class="hud-top">
+    <span class="hud-led" id="hud-led"></span>
+    <span class="hud-status" id="hud-status">SYS // LOCAL</span>
+    <button id="hud-toggle" class="hud-toggle" aria-label="Collapse telemetry" aria-expanded="true">−</button>
+  </div>
+  <div class="hud-body">
+    <div class="hud-grid">
+      <span>FPS</span><b id="hud-fps">60</b>
+      <span>ROOM</span><b id="hud-room">HOME</b>
+      <span>THEME</span><b id="hud-theme">COSMIC</b>
+      <span>AUDIO</span><b id="hud-audio">ON</b>
+    </div>
+    <canvas id="hud-spark" width="150" height="32" aria-hidden="true"></canvas>
+    <div class="hud-foot"><span id="hud-build">BUILD 2026.12.04</span><span id="hud-mode">GUEST</span></div>
+    <button class="hud-admin" type="button" data-go="admin">ADMIN CONSOLE <span aria-hidden="true">↗</span></button>
+  </div>
+</aside>
+
+<div id="maintenance" class="maintenance" hidden>
+  <div class="maint-card">
+    <div class="maint-tag">SYS // MAINTENANCE</div>
+    <h2>BRB<span class="blink">_</span></h2>
+    <p id="maintenance-text">The toybox is being reconfigured. Check back shortly.</p>
+    <button class="btn primary" type="button" data-go="admin">ADMIN ACCESS</button>
+    <div class="maint-code">HTTP 503 · SERVICE TEMPORARILY UNAVAILABLE</div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <noscript><div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#070712;color:#f4f1ff;font:16px/1.6 system-ui;text-align:center;padding:24px">TOYBOX is powered by JavaScript.<br>Turn it on and come back to play.</div><style>#splash{display:none!important}body.splash-open{overflow:auto!important}</style></noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script src="app.js"></script>
+<script src="admin.js"></script>
 </body>
 </html>

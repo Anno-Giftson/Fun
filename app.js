@@ -81,6 +81,8 @@
     noise: null,
     toys: {},
     entered: false,
+    siteName: 'TOYBOX',
+    disabledRooms: new Set(),
   };
 
   /* ───────────────────────────── audio ───────────────────────────── */
@@ -164,9 +166,9 @@
     src.stop(t0 + dur + 0.02);
   }
 
-  function setSound(on, announce = true) {
+  function setSound(on, announce = true, persist = true) {
     App.sound = on;
-    store.set('toybox-sound', on ? 'on' : 'off');
+    if (persist) store.set('toybox-sound', on ? 'on' : 'off');
     if (on) ensureAudio();
     if (App.master && App.audio) {
       App.master.gain.setTargetAtTime(on ? 0.7 : 0, App.audio.currentTime, 0.04);
@@ -179,6 +181,7 @@
       tone({ freq: 990, type: 'sine', dur: 0.2, vol: 0.1, when: (App.audio?.currentTime || 0) + 0.08 });
     }
     if (announce) toast(on ? 'Sound on 🔊' : 'Muted 🔇');
+    window.dispatchEvent(new CustomEvent('toybox:sound', { detail: { on } }));
   }
 
   /* ───────────────────────────── toast ───────────────────────────── */
@@ -520,10 +523,10 @@
   }
 
   /* ───────────────────────────── theme ───────────────────────────── */
-  function setTheme(name, announce = true) {
+  function setTheme(name, announce = true, persist = true) {
     App.theme = name;
     document.documentElement.dataset.theme = name;
-    store.set('toybox-theme', name);
+    if (persist) store.set('toybox-theme', name);
     $$('.swatch').forEach((s) => s.setAttribute('aria-pressed', String(s.dataset.theme === name)));
     if (announce) {
       toast(`${name[0].toUpperCase() + name.slice(1)} mode 🎨`);
@@ -532,26 +535,39 @@
         notes.forEach((f, i) => tone({ freq: f, type: 'triangle', dur: 0.2, vol: 0.07, when: (App.audio?.currentTime || 0) + i * 0.05 }));
       }
     }
+    window.dispatchEvent(new CustomEvent('toybox:theme', { detail: { theme: name } }));
   }
 
   /* ───────────────────────────── home extras ───────────────────────────── */
-  const facts = [
+  let facts = [
     'A group of flamingos is called a flamboyance.',
-    'Honey never spoils. Archaeologists have eaten 3,000-year-old honey.',
     'Octopuses have three hearts and blue blood.',
-    'The Eiffel Tower grows about 15 cm taller in summer.',
-    'Bananas are berries. Strawberries are not.',
-    'There are more possible chess games than atoms in the observable universe.',
-    'Wombats produce cube-shaped poop. Nobody knows why. (Okay, scientists know why.)',
-    'A day on Venus is longer than a year on Venus.',
-    'Sea otters hold hands while sleeping so they don’t drift apart.',
-    'The first computer bug was an actual moth, in 1947.',
-    'Sharks existed before trees. By a lot.',
-    'Your body contains enough iron to make a small nail.',
+    'Bananas are berries, but strawberries are not.',
+    'The Eiffel Tower can grow about 15 cm taller in summer as its metal expands.',
+    'Venus takes longer to rotate once than it takes to orbit the Sun.',
+    'Sharks have existed longer than trees.',
     'The unicorn is the national animal of Scotland.',
-    'Cows have best friends and get stressed when separated.',
+    'Sea otters sometimes hold paws while resting in groups called rafts.',
+    'The first known computer bug was a moth found in a Harvard Mark II in 1947.',
+    'Wombats produce cube-shaped droppings, which may help them mark territory without rolling away.',
+    'Cows can form strong social bonds and may become stressed when separated from a companion.',
+    'There are more possible chess games than there are atoms in the observable universe.',
+    'Your body contains roughly enough iron to make a small nail.',
+    'Honey can stay edible for a very long time when sealed and stored properly.',
+    'The Moon drifts about 3.8 cm farther from Earth each year.',
+    'The first webcam watched a coffee pot at Cambridge University.',
+    'The term “robot” comes from the Czech word robota, meaning forced labor.',
+    'A cumulus cloud can weigh hundreds of tons.',
   ];
   let factIndex = 0;
+
+  function setFacts(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    facts = list.slice();
+    factIndex = Math.max(0, Math.min(factIndex, facts.length - 1));
+    const el = $('#fact');
+    if (el) el.textContent = facts[factIndex];
+  }
 
   function initHome() {
     const clock = $('#clock');
@@ -577,7 +593,8 @@
     $('.chip-fact').addEventListener('click', nextFact);
 
     $$('[data-surprise]').forEach((btn) => btn.addEventListener('click', () => {
-      const rooms = ['orbit', 'bloom', 'prism', 'spiro', 'words', 'pop'].filter((r) => r !== App.room);
+      const rooms = ['orbit', 'bloom', 'prism', 'spiro', 'words', 'pop']
+        .filter((r) => r !== App.room && !App.disabledRooms.has(r));
       const pick = choice(rooms);
       go(pick, { push: true });
       toast(`🎲 Rolled: ${pick[0].toUpperCase() + pick.slice(1)}`);
@@ -586,10 +603,14 @@
   }
 
   /* ───────────────────────────── router ───────────────────────────── */
-  const roomOrder = ['home', 'orbit', 'bloom', 'prism', 'spiro', 'words', 'pop'];
+  const roomOrder = ['home', 'orbit', 'bloom', 'prism', 'spiro', 'words', 'pop', 'admin'];
 
   function go(room, opts = {}) {
     if (!roomOrder.includes(room)) room = 'home';
+    if (App.disabledRooms.has(room)) {
+      if (room !== App.room) toast('That toy is offline for maintenance.');
+      room = 'home';
+    }
     if (room === App.room && !opts.force) {
       if (opts.push) window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -620,12 +641,13 @@
       /* history is restricted on file:// — navigation still works */
     }
     document.title = room === 'home'
-      ? 'TOYBOX — a tiny internet playground'
-      : `${room[0].toUpperCase() + room.slice(1)} · TOYBOX`;
+      ? `${App.siteName} — a tiny internet playground`
+      : `${room[0].toUpperCase() + room.slice(1)} · ${App.siteName}`;
 
     window.scrollTo({ top: 0, behavior: 'auto' });
     const toy = App.toys[room];
     if (toy && toy.enter) toy.enter();
+    window.dispatchEvent(new CustomEvent('toybox:room', { detail: { room } }));
   }
 
   function initRouter() {
@@ -660,7 +682,7 @@
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (e.key === '?') {
-        toast('1–7 jump · R surprise · M mute · type “party”');
+        toast('1–7 jump · R surprise · M mute · ~ console · type “party”');
         buffer = '';
         return;
       }
@@ -711,6 +733,7 @@
     }
     clearTimeout(partyTimer);
     partyTimer = setTimeout(() => document.body.classList.remove('party'), 9000);
+    window.dispatchEvent(new CustomEvent('toybox:party'));
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
@@ -1594,18 +1617,19 @@
     const textEl = $('#words-text');
     const kickerEl = $('#words-kicker');
     const modesEl = $('#words-modes');
-    let mode = 'fortune';
+    let mode = 'law';
     let current = '';
     let typeToken = 0;
     let initialized = false;
 
     const DATA = {
-      fortune: {
-        kicker: 'Fortune cookie',
-        a: ['A pleasant surprise', 'A small inconvenience', 'An unexpected compliment', 'A suspiciously good idea', 'A tiny adventure', 'A very good sandwich', 'An old friend', 'A strange coincidence', 'A door you forgot about', 'A friendly pigeon', 'A perfectly timed song', 'A nap with no alarm'],
-        b: ['is heading your way', 'will arrive before Tuesday', 'is closer than it looks', 'has been waiting for you', 'will find you at the worst possible time', 'is hiding in your pocket', 'will make you laugh in an elevator', 'is currently stuck in traffic', 'will arrive wearing a tiny hat', 'is pretending not to be about you'],
-        c: ['Say yes anyway.', 'Bring snacks.', 'Do not overthink it.', 'Wear something comfortable.', 'Trust the pigeon.', 'Tell someone about it.', 'Keep the receipt.', 'It will make sense later.', 'Hydrate first.', 'The timing is better than you think.'],
-        build: () => `${choice(DATA.fortune.a)} ${choice(DATA.fortune.b)}. ${choice(DATA.fortune.c)}`,
+      law: {
+        kicker: 'Absurd law',
+        a: ['Every pigeon', 'All library patrons', 'Any robot over two metres', 'Every Tuesday', 'No sandwich', 'The mayor', 'All houseplants', 'Any person named Kevin', 'Every umbrella', 'A single goose', 'All elevators', 'Every fourth sock', 'The entire moon'],
+        b: ['must submit', 'is required to carry', 'may not enter', 'shall be issued', 'must apologize to', 'is legally obligated to', 'may only travel with', 'must register', 'shall not be seen without', 'must perform', 'must salute'],
+        c: ['a tiny résumé', 'one (1) small hat', 'a formal complaint', 'a licensed emotional support cactus', 'three references', 'a handwritten apology', 'a valid reason to be here', 'a permit for being like that', 'a snack for the committee', 'a dramatic monologue', 'a very serious clipboard'],
+        d: ['before 9 a.m.', 'inside any building with a chandelier', 'on weekends and alternate Wednesdays', 'while wearing socks', 'within city limits', 'during a thunderstorm', 'if the moon is visible', 'in the presence of a witness', 'without prior approval', 'for reasons nobody can explain', 'until further notice'],
+        build: () => `Section ${randInt(1, 999)}: ${choice(DATA.law.a)} ${choice(DATA.law.b)} ${choice(DATA.law.c)} ${choice(DATA.law.d)}.`,
       },
       compliment: {
         kicker: 'Compliment',
@@ -1976,7 +2000,7 @@
     initRouter();
     initKeyboard();
 
-    setTheme(App.theme, false);
+    setTheme(App.theme, false, false);
     const soundBtn = $('#sound-toggle');
     soundBtn.textContent = App.sound ? '🔊' : '🔇';
     soundBtn.setAttribute('aria-pressed', String(App.sound));
@@ -1999,11 +2023,13 @@
       splash.classList.add('gone');
       document.body.classList.remove('splash-open');
       store.sset('toybox-entered', '1');
+      window.dispatchEvent(new CustomEvent('toybox:enter'));
     };
     if (store.sget('toybox-entered')) {
       splash.classList.add('gone');
       document.body.classList.remove('splash-open');
       App.entered = true;
+      window.dispatchEvent(new CustomEvent('toybox:enter'));
     } else {
       $('#enter').addEventListener('click', enter);
       splash.addEventListener('click', (e) => {
@@ -2016,7 +2042,10 @@
     go(initial, { force: true });
   }
 
-  window.Toybox = { App, go, tone, noiseBurst, burst, toast, palette, withAlpha, fitCanvas, onResize, downloadCanvas };
+  window.Toybox = {
+    App, go, tone, noiseBurst, burst, toast, palette, withAlpha, fitCanvas, onResize, downloadCanvas,
+    setTheme, setSound, setFacts, partyMode, confettiStorm, getFacts: () => facts.slice(),
+  };
 
   window.addEventListener('DOMContentLoaded', initCore);
 })();
