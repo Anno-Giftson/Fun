@@ -637,37 +637,52 @@
   /* ───────────────────────────── keyboard ───────────────────────────── */
   function initKeyboard() {
     let buffer = '';
+    let bufferTimer = 0;
     let lastParty = 0;
+
+    const remember = (key) => {
+      buffer = (buffer + key).slice(-12);
+      clearTimeout(bufferTimer);
+      bufferTimer = setTimeout(() => { buffer = ''; }, 1500);
+    };
 
     window.addEventListener('keydown', (e) => {
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      if (/^[1-7]$/.test(e.key)) {
-        const room = roomOrder[Number(e.key) - 1];
-        go(room, { push: true });
-        return;
-      }
-      if (e.key.toLowerCase() === 'r') {
-        $('[data-surprise]')?.click();
-        return;
-      }
-      if (e.key.toLowerCase() === 'm') {
-        setSound(!App.sound);
-        return;
-      }
       if (e.key === '?') {
         toast('1–7 jump · R surprise · M mute · type “party”');
+        buffer = '';
         return;
       }
 
-      if (/^[a-zA-Z]$/.test(e.key)) {
-        buffer = (buffer + e.key.toLowerCase()).slice(-12);
-        if (buffer.includes('party') && performance.now() - lastParty > 12000) {
+      if (/^[1-7]$/.test(e.key)) {
+        buffer = '';
+        go(roomOrder[Number(e.key) - 1], { push: true });
+        return;
+      }
+
+      if (!/^[a-zA-Z]$/.test(e.key)) return;
+      remember(e.key.toLowerCase());
+
+      if (buffer.includes('party')) {
+        buffer = '';
+        if (performance.now() - lastParty > 12000) {
           lastParty = performance.now();
           partyMode();
+        }
+        return;
+      }
+
+      // Single-key shortcuts only when they are not part of a word being typed.
+      if (buffer.length === 1) {
+        if (e.key.toLowerCase() === 'r') {
           buffer = '';
+          $('[data-surprise]')?.click();
+        } else if (e.key.toLowerCase() === 'm') {
+          buffer = '';
+          setSound(!App.sound);
         }
       }
     });
