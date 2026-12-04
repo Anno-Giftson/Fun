@@ -80,6 +80,23 @@ body {
 
 ::selection { background: color-mix(in srgb, var(--accent) 55%, transparent); color: #fff; }
 
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 400;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: .85rem;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform .2s;
+}
+.skip-link:focus { transform: translateY(0); }
+
 a { color: inherit; }
 
 :focus-visible {
@@ -430,12 +447,15 @@ input[type="range"]::-moz-range-thumb {
   gap: 8px;
   max-width: 100%;
   padding: 7px 14px;
+  font: inherit;
   font-size: .78rem;
   color: var(--muted);
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 999px;
 }
+.chip-fact { cursor: pointer; }
+.chip-fact:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); animation: pulse 2.4s ease-in-out infinite; }
 .chip-fact { color: var(--ink); background: color-mix(in srgb, var(--accent) 9%, transparent); border-color: color-mix(in srgb, var(--accent) 22%, transparent); }
 .chip-fact #fact { transition: opacity .3s; }
