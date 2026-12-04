@@ -1,1 +1,322 @@
+<!doctype html>
+<html lang="en" data-theme="cosmic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOYBOX — a tiny internet playground</title>
+<meta name="description" content="A tiny internet playground with absolutely no point. Gravity sandbox, synth garden, kaleidoscope, spirograph, word machine, and infinite bubble wrap.">
+<meta name="theme-color" content="#070712">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
 
+<!-- ───────────────────────── splash ───────────────────────── -->
+<div id="splash" class="splash">
+  <div class="splash-glow"></div>
+  <div class="splash-inner">
+    <div class="splash-logo" aria-hidden="true">🧸</div>
+    <h1 class="splash-title">TOYBOX</h1>
+    <p class="splash-sub">A tiny internet playground with absolutely no point.<br>Six experiments for your eyeballs and eardrums.</p>
+    <button id="enter" class="btn primary big splash-btn">Let’s play <span aria-hidden="true">→</span></button>
+    <p class="splash-note">best with sound on · nothing here is a game, promise</p>
+  </div>
+  <div class="splash-stickers" aria-hidden="true">
+    <span>🪐</span><span>🎛️</span><span>🔮</span><span>🌀</span><span>🫧</span><span>✨</span>
+  </div>
+</div>
+
+<!-- ───────────────────────── ambient layers ───────────────────────── -->
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ───────────────────────── header ───────────────────────── -->
+<header class="topbar">
+  <a class="brand" href="#home" data-go="home" aria-label="TOYBOX home">
+    <span class="brand-mark" aria-hidden="true">✳</span>
+    <span class="brand-name">TOYBOX</span>
+  </a>
+
+  <nav class="nav" aria-label="Toys">
+    <button class="nav-pill" data-go="home" aria-current="page">Home</button>
+    <button class="nav-pill" data-go="orbit">🪐 <span>Orbit</span></button>
+    <button class="nav-pill" data-go="bloom">🎛️ <span>Bloom</span></button>
+    <button class="nav-pill" data-go="prism">🔮 <span>Prism</span></button>
+    <button class="nav-pill" data-go="spiro">🌀 <span>Spiro</span></button>
+    <button class="nav-pill" data-go="words">📝 <span>Words</span></button>
+    <button class="nav-pill" data-go="pop">🫧 <span>Bubbles</span></button>
+  </nav>
+
+  <div class="topbar-tools">
+    <div class="swatches" role="group" aria-label="Color theme">
+      <button class="swatch" data-theme="cosmic" aria-label="Cosmic theme" style="--s1:#8b5cff;--s2:#22d3ee"></button>
+      <button class="swatch" data-theme="sunset" aria-label="Sunset theme" style="--s1:#ff7a45;--s2:#ff4d8d"></button>
+      <button class="swatch" data-theme="mint" aria-label="Mint theme" style="--s1:#2ee6a8;--s2:#a3e635"></button>
+      <button class="swatch" data-theme="candy" aria-label="Candy theme" style="--s1:#ff5db1;--s2:#5b8cff"></button>
+    </div>
+    <button id="sound-toggle" class="icon-btn" aria-pressed="true" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+    <button id="surprise" class="icon-btn" aria-label="Surprise me" title="Surprise me">🎲</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ═════════════════════════ HOME ═════════════════════════ -->
+  <section class="room" id="home" data-room="home">
+    <div class="hero">
+      <div class="hero-stickers" aria-hidden="true">
+        <span class="st st-1">🪐</span>
+        <span class="st st-2">🫧</span>
+        <span class="st st-3">🔮</span>
+        <span class="st st-4">🎛️</span>
+        <span class="st st-5">✨</span>
+        <span class="st st-6">🌀</span>
+      </div>
+      <p class="eyebrow center">A tiny internet playground</p>
+      <h1 class="hero-title">WELCOME TO<br><span class="grad">THE TOYBOX</span></h1>
+      <p class="hero-sub">Seven little experiments for your eyeballs and eardrums.<br>No scores, no quests, no productivity. Just poke around.</p>
+      <div class="hero-actions">
+        <button class="btn primary big" data-surprise>🎲 Surprise me</button>
+        <button class="btn ghost big" data-go="orbit">Start poking <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="hero-meta">
+        <span class="chip"><span class="chip-dot"></span><span id="clock">--:--</span></span>
+        <span class="chip chip-fact"><span aria-hidden="true">💡</span><span id="fact">Warming up the nonsense…</span></span>
+      </div>
+    </div>
+
+    <div class="toy-grid">
+      <button class="toy-card" data-go="orbit" style="--c:#8b5cff">
+        <span class="toy-emoji">🪐</span>
+        <span class="toy-name">Orbit</span>
+        <span class="toy-desc">Gravity is a toy now. Hold to drop a black hole, double-click to cause a scene.</span>
+        <span class="toy-go">Open <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="toy-card" data-go="bloom" style="--c:#b8ff5c">
+        <span class="toy-emoji">🎛️</span>
+        <span class="toy-name">Bloom</span>
+        <span class="toy-desc">A tiny synth garden. Plant some notes, press play, watch them bloom.</span>
+        <span class="toy-go">Open <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="toy-card" data-go="prism" style="--c:#22d3ee">
+        <span class="toy-emoji">🔮</span>
+        <span class="toy-name">Prism</span>
+        <span class="toy-desc">Paint one stroke and let the mirrors do the rest. Neon kaleidoscope.</span>
+        <span class="toy-go">Open <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="toy-card" data-go="spiro" style="--c:#ffd166">
+        <span class="toy-emoji">🌀</span>
+        <span class="toy-name">Spiro</span>
+        <span class="toy-desc">Hypnotic curves drawn by a very small, very dedicated robot.</span>
+        <span class="toy-go">Open <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="toy-card" data-go="words" style="--c:#ff5d8f">
+        <span class="toy-emoji">📝</span>
+        <span class="toy-name">Word Machine</span>
+        <span class="toy-desc">Fortunes, compliments, band names. Nonsense, generated on demand.</span>
+        <span class="toy-go">Open <span aria-hidden="true">→</span></span>
+      </button>
+      <button class="toy-card" data-go="pop" style="--c:#a3e635">
+        <span class="toy-emoji">🫧</span>
+        <span class="toy-name">Bubble Wrap</span>
+        <span class="toy-desc">The classic. But infinite. And it makes extremely satisfying sounds.</span>
+        <span class="toy-go">Open <span aria-hidden="true">→</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════ ORBIT ═════════════════════════ -->
+  <section class="room" id="orbit" data-room="orbit" hidden>
+    <div class="room-head">
+      <p class="eyebrow">01 — Gravity sandbox</p>
+      <h2>Orbit</h2>
+      <p class="room-sub">Hold your pointer down to drop a black hole. Drag it around. Double-click empty space to cause a scene.</p>
+    </div>
+    <div class="stage">
+      <div class="canvas-wrap">
+        <canvas id="orbit-canvas" aria-label="Interactive gravity sandbox"></canvas>
+        <div class="stage-hint">hold to create a black hole · double-click to make a scene</div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <label for="orbit-gravity">Gravity <output id="orbit-gravity-out">1.0×</output></label>
+          <input id="orbit-gravity" type="range" min="0" max="2" step="0.05" value="1">
+        </div>
+        <div class="ctl">
+          <label for="orbit-bounce">Bounce <output id="orbit-bounce-out">0.90</output></label>
+          <input id="orbit-bounce" type="range" min="0.5" max="1" step="0.01" value="0.9">
+        </div>
+        <div class="ctl">
+          <label for="orbit-trails">Trails <output id="orbit-trails-out">medium</output></label>
+          <input id="orbit-trails" type="range" min="0.04" max="0.4" step="0.01" value="0.16">
+        </div>
+        <div class="ctl-actions">
+          <button id="orbit-add" class="btn">+ 25 orbs</button>
+          <button id="orbit-reset" class="btn ghost">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════ BLOOM ═════════════════════════ -->
+  <section class="room" id="bloom" data-room="bloom" hidden>
+    <div class="room-head">
+      <p class="eyebrow">02 — Step sequencer</p>
+      <h2>Bloom</h2>
+      <p class="room-sub">A tiny synth garden. Plant notes in the grid, press play, and the whole thing starts blooming.</p>
+    </div>
+    <div class="stage">
+      <div class="bloom-body">
+        <div class="bloom-top">
+          <button id="bloom-play" class="btn primary" aria-pressed="false"><span class="play-ico">▶</span> Play</button>
+          <div class="bloom-tempo">
+            <label for="bloom-bpm">Tempo <output id="bloom-bpm-out">104</output> BPM</label>
+            <input id="bloom-bpm" type="range" min="64" max="168" step="1" value="104">
+          </div>
+          <div class="bloom-actions">
+            <button id="bloom-shuffle" class="btn">🎲 Shuffle</button>
+            <button id="bloom-clear" class="btn ghost">Clear</button>
+          </div>
+        </div>
+        <div id="bloom-grid" class="bloom-grid" aria-label="Note grid"></div>
+        <p class="bloom-hint">click a pad to plant a note · each row is a different little instrument</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════ PRISM ═════════════════════════ -->
+  <section class="room" id="prism" data-room="prism" hidden>
+    <div class="room-head">
+      <p class="eyebrow">03 — Mirror painting</p>
+      <h2>Prism</h2>
+      <p class="room-sub">One stroke goes in. Eight, twelve, twenty-four come out. Drag slowly for the good stuff.</p>
+    </div>
+    <div class="stage">
+      <div class="canvas-wrap">
+        <canvas id="prism-canvas" aria-label="Kaleidoscope drawing canvas"></canvas>
+        <div class="stage-hint">drag to paint · mirrors do the rest</div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <label for="prism-sym">Symmetry <output id="prism-sym-out">6</output></label>
+          <input id="prism-sym" type="range" min="2" max="16" step="1" value="6">
+        </div>
+        <div class="ctl">
+          <label for="prism-brush">Brush <output id="prism-brush-out">6</output> px</label>
+          <input id="prism-brush" type="range" min="1" max="24" step="1" value="6">
+        </div>
+        <div class="ctl-actions">
+          <button id="prism-auto" class="btn" aria-pressed="false">🌀 Hypnotize</button>
+          <button id="prism-save" class="btn">Save PNG</button>
+          <button id="prism-clear" class="btn ghost">Clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════ SPIRO ═════════════════════════ -->
+  <section class="room" id="spiro" data-room="spiro" hidden>
+    <div class="room-head">
+      <p class="eyebrow">04 — Hypotrochoid machine</p>
+      <h2>Spiro</h2>
+      <p class="room-sub">A very small robot with a very small pen draws curves until the pattern closes, then invents a new one.</p>
+    </div>
+    <div class="stage">
+      <div class="canvas-wrap">
+        <canvas id="spiro-canvas" aria-label="Animated spirograph"></canvas>
+        <div class="stage-hint">sit back · it draws itself</div>
+      </div>
+      <div class="controls">
+        <div class="ctl">
+          <label for="spiro-speed">Pen speed <output id="spiro-speed-out">1.0×</output></label>
+          <input id="spiro-speed" type="range" min="0.3" max="2.4" step="0.1" value="1">
+        </div>
+        <div class="ctl">
+          <label for="spiro-size">Size <output id="spiro-size-out">220</output></label>
+          <input id="spiro-size" type="range" min="120" max="300" step="5" value="220">
+        </div>
+        <div class="ctl-actions">
+          <button id="spiro-pause" class="btn" aria-pressed="false">⏸ Pause</button>
+          <button id="spiro-new" class="btn">✨ New pattern</button>
+          <button id="spiro-save" class="btn ghost">Save PNG</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════ WORDS ═════════════════════════ -->
+  <section class="room" id="words" data-room="words" hidden>
+    <div class="room-head">
+      <p class="eyebrow">05 — Nonsense generator</p>
+      <h2>Word Machine</h2>
+      <p class="room-sub">Pick a flavour. Press the button. Receive words that did not exist a second ago.</p>
+    </div>
+    <div class="stage">
+      <div class="words-body">
+        <div class="mode-pills" id="words-modes" role="tablist" aria-label="Word machine mode">
+          <button class="mode-pill" data-mode="fortune" role="tab" aria-selected="true">🥠 Fortune</button>
+          <button class="mode-pill" data-mode="compliment" role="tab" aria-selected="false">💖 Compliment</button>
+          <button class="mode-pill" data-mode="haiku" role="tab" aria-selected="false">🌸 Haiku</button>
+          <button class="mode-pill" data-mode="band" role="tab" aria-selected="false">🎸 Band name</button>
+          <button class="mode-pill" data-mode="excuse" role="tab" aria-selected="false">🙃 Excuse</button>
+          <button class="mode-pill" data-mode="job" role="tab" aria-selected="false">💼 Dream job</button>
+        </div>
+        <div class="word-card">
+          <p class="word-kicker" id="words-kicker">Fortune cookie</p>
+          <p class="word-text" id="words-text">Press generate. I dare you.</p>
+        </div>
+        <div class="words-actions">
+          <button id="words-generate" class="btn primary big">✨ Generate</button>
+          <button id="words-copy" class="btn ghost">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════ POP ═════════════════════════ -->
+  <section class="room" id="pop" data-room="pop" hidden>
+    <div class="room-head">
+      <p class="eyebrow">06 — Infinite bubble wrap</p>
+      <h2>Bubbles</h2>
+      <p class="room-sub">Click or drag across the sheet. It pops. It sounds like it pops. There are always more bubbles.</p>
+    </div>
+    <div class="stage">
+      <div class="canvas-wrap">
+        <canvas id="pop-canvas" aria-label="Bubble wrap to pop"></canvas>
+        <div class="stage-hint">click or drag to pop</div>
+      </div>
+      <div class="controls">
+        <div class="pop-stat">
+          <span>Popped</span>
+          <strong id="pop-count">0</strong>
+          <span class="pop-total">/ <span id="pop-total">0</span></span>
+        </div>
+        <div class="pop-bar" aria-hidden="true"><span id="pop-bar"></span></div>
+        <div class="ctl-actions">
+          <button id="pop-refill" class="btn">🫧 Refill sheet</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p><strong>TOYBOX</strong> — built for no reason at all. Vanilla JS, canvas, and Web Audio.</p>
+    <p class="footer-small">No accounts, no ads, no leaderboard. Type <kbd>party</kbd> if you need one. · <a href="https://github.com/Anno-Giftson/Fun" target="_blank" rel="noopener">source</a></p>
+  </div>
+</footer>
+
+<div id="buddy" class="buddy" aria-hidden="true">
+  <span class="buddy-eye"></span><span class="buddy-eye"></span>
+</div>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
