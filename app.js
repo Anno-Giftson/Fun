@@ -1496,7 +1496,7 @@
     }
 
     function newPattern(withToast) {
-      R = Math.round(rand(size * 0.55, size * 0.95));
+      R = Math.round(rand(140, 260));
       r = Math.round(R * rand(0.2, 0.68));
       r = Math.max(12, Math.min(r, R - 12));
       d = Math.round(R * rand(0.25, 0.85));
@@ -1534,7 +1534,8 @@
       }
       const now = performance.now();
       const cx = w / 2, cy = h / 2;
-      const k = Math.min(w, h) / 620;
+      const maxR = Math.max(1, (R - r) + d);
+      const k = (size * Math.min(w, h)) / 620 / maxR;
 
       if (phase === 'draw') {
         const steps = 3;
@@ -1545,7 +1546,7 @@
           const y = cy + (a - b) * Math.sin(t) - dd * Math.sin(((a - b) / b) * t);
           if (prev) drawSeg(prev, { x, y });
           prev = { x, y };
-          if (t > TAU * 9) { phase = 'fade'; phaseAt = now; break; }
+          if (t > TAU * 14) { phase = 'hold'; phaseAt = now; break; }
         }
         if (prev) {
           ctx.globalCompositeOperation = 'lighter';
@@ -1558,11 +1559,11 @@
           ctx.fill();
           ctx.globalCompositeOperation = 'source-over';
         }
+      } else if (phase === 'hold') {
+        if (now - phaseAt > 1800) { phase = 'fade'; phaseAt = now; }
       } else if (phase === 'fade') {
-        ctx.fillStyle = 'rgba(7,7,26,0.055)';
+        ctx.fillStyle = 'rgba(7,7,26,0.09)';
         ctx.fillRect(0, 0, w, h);
-        if (now - phaseAt > 900) { phase = 'wait'; phaseAt = now; }
-      } else if (phase === 'wait') {
         if (now - phaseAt > 650) newPattern();
       }
       raf = requestAnimationFrame(loop);
