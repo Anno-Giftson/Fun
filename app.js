@@ -454,7 +454,7 @@
   }
 
   /* ───────────────────────────── cursor buddy ───────────────────────────── */
-  const buddy = { el: null, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, active: false, raf: 0 };
+  const buddy = { el: null, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, active: false, pressed: false, raf: 0 };
 
   function initBuddy() {
     if (window.matchMedia('(pointer: coarse)').matches) return;
@@ -471,7 +471,7 @@
       buddy.ty = e.clientY + 18;
       if (!buddy.active) {
         buddy.active = true;
-        buddy.el.classList.add('visible');
+        if (!buddy.pressed) buddy.el.classList.add('visible');
         if (!buddy.raf) buddyLoop();
       }
       clearTimeout(buddy.idleTimer);
@@ -481,11 +481,18 @@
       }, 1400);
     }, { passive: true });
 
-    window.addEventListener('pointerdown', () => {
+    window.addEventListener('pointerdown', (e) => {
+      buddy.pressed = true;
       if (!buddy.active) return;
+      if (e.target && e.target.tagName === 'CANVAS') buddy.el.classList.remove('visible');
       buddy.el.classList.remove('boing');
       void buddy.el.offsetWidth;
       buddy.el.classList.add('boing');
+    });
+
+    window.addEventListener('pointerup', () => {
+      buddy.pressed = false;
+      if (buddy.active) buddy.el.classList.add('visible');
     });
 
     document.addEventListener('mouseleave', () => {
@@ -1774,8 +1781,8 @@
 
     function build() {
       if (!w || !h) return;
-      const target = 36;
-      const gap = 8;
+      const target = 44;
+      const gap = 10;
       const cols = Math.max(6, Math.floor((w - 18) / (target + gap)));
       const rows = Math.max(4, Math.floor((h - 18) / (target + gap)));
       const stepX = (w - 18) / cols;
